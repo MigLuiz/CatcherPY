@@ -1,26 +1,26 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=61.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "catcherpy"
 version = "0.1.0"
-description = "Static analysis and predictive risk helpers for Python files using Gemini."
+description = "Static analysis and predictive risk checks for Python code using Gemini."
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
 authors = [
-  { name = "Seu Nome" }
+  { name = "Miguel Luiz de Oliveira" }
 ]
 dependencies = [
-  "google-genai>=1.0.0",
-  "pydantic>=2.0.0",
-  "python-dotenv>=1.0.0",
+  "google-genai",
+  "pydantic>=2.0",
+  "python-dotenv",
 ]
 
 [project.urls]
-Homepage = "https://github.com/MigLuiz/catcherpy"
-Repository = "https://github.com/MigLuiz/catcherpy"
+Homepage = "https://github.com/MigLuiz/CatcherPY"
+Repository = "https://github.com/MigLuiz/CatcherPY"
 
 [tool.setuptools.packages.find]
 where = ["src"]
