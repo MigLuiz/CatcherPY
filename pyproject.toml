@@ -5,13 +5,22 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "catcherpy"
 version = "0.1.0"
-description = "Analisador de código com IA e aviso visual."
+description = "Static analysis and predictive risk helpers for Python files using Gemini."
+readme = "README.md"
 requires-python = ">=3.10"
-dependencies = [
-    "google-genai",
-    "pydantic",
-    "python-dotenv",
+license = { text = "MIT" }
+authors = [
+  { name = "Seu Nome" }
 ]
+dependencies = [
+  "google-genai>=1.0.0",
+  "pydantic>=2.0.0",
+  "python-dotenv>=1.0.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/MigLuiz/catcherpy"
+Repository = "https://github.com/MigLuiz/catcherpy"
 
 [tool.setuptools.packages.find]
 where = ["src"]
