@@ -48,7 +48,7 @@ $env:GEMINI_API_KEY = "SUA_CHAVE_AQUI"
 
 ---
 
-## Trocar a chave da API
+## Troca de chave API
 
 Troque `NOVA_CHAVE_AQUI` pela nova chave:
 
