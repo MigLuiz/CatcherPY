@@ -8,6 +8,8 @@ Biblioteca Python para **escanear e analisar código-fonte** usando a API do Gem
 
 - [Pré-requisitos](#pré-requisitos)
 - [Instalação e configuração](#instalação-e-configuração)
+- [Funções](#funções)
+- [Fluxo completo para testes](#fluxo-completo-para-testes)
 - [Trocar a chave da API](#trocar-a-chave-da-api)
 - [Atualizar a biblioteca](#atualizar-a-biblioteca)
 - [Desinstalar e remover a configuração](#desinstalar-e-remover-a-configuração)
@@ -48,7 +50,99 @@ $env:GEMINI_API_KEY = "SUA_CHAVE_AQUI"
 
 ---
 
-## Troca de chave API
+## Funções
+
+| Função | Para que serve |
+| --- | --- |
+| `catcherpy.scan(target)` | Lê o código-fonte que será analisado |
+| `catcherpy.report(target, ...)` | Revisa o código já escrito |
+| `catcherpy.predict(target, ...)` | Antecipa falhas e riscos futuros |
+
+### 1. `catcherpy.scan(target)`
+
+Lê o código-fonte de um arquivo e o prepara para as funções de análise.
+
+- **Entrada:** caminho do arquivo, como `str` ou `Path` (ex.: `"main.py"` ou `__file__`).
+- **Saída:** o conteúdo do código (geralmente `str`) ou um objeto aceito por `report()` e `predict()`.
+- **Falhas comuns:** arquivo inexistente, codificação diferente de UTF-8 (comum no Windows) ou uso de `__file__` no modo interativo, onde ele não existe (`NameError`).
+
+```python
+import catcherpy
+
+# Lê um arquivo específico
+codigo = catcherpy.scan("main.py")
+
+# Lê o próprio arquivo em execução
+codigo_proprio = catcherpy.scan(__file__)
+```
+
+### 2. `catcherpy.report(target, ...)`
+
+Gera um relatório de revisão do código com a API do Gemini. É indicada para revisar o que acabou de ser escrito: erros evidentes, legibilidade e boas práticas.
+
+**Como funciona internamente** (`core.py` → `ai.py`, função `analyze_code` com `REVISION_CONFIG`):
+
+1. Recebe o resultado de `scan()` (ou um alvo equivalente).
+2. Define o modelo e a chave da API (argumento `api_key`, variável `GEMINI_API_KEY` ou arquivo `.env`).
+3. Chama `client.models.generate_content(...)`, com novas tentativas em caso de falha (`tenacity`).
+4. Entrega o relatório e, com `show_popup=True`, também o exibe em uma janela.
+
+```python
+import catcherpy
+
+codigo = catcherpy.scan("main.py")
+
+# Modo interativo: abre uma janela com o resultado
+catcherpy.report(codigo, show_popup=True)
+
+# Modo silencioso: útil para CI e logs
+revisao = catcherpy.report(codigo, show_popup=False)
+print(revisao)
+```
+
+### 3. `catcherpy.predict(target, ...)`
+
+Faz uma análise preditiva: aponta pontos frágeis, gargalos, casos de borda, regressões e falhas prováveis antes de o código ir para produção.
+
+- **Diferença para o `report()`:** o `report()` avalia o que está escrito; o `predict()` antecipa o que pode dar errado na execução.
+- **Configuração:** usa a mesma `GEMINI_API_KEY` e também aceita `show_popup`.
+
+```python
+import catcherpy
+
+codigo = catcherpy.scan("main.py")
+
+previsao = catcherpy.predict(codigo, show_popup=False)
+print(previsao)
+```
+
+---
+
+## Fluxo completo para testes
+
+```python
+import catcherpy
+
+
+def auditar_arquivo(caminho: str) -> None:
+    alvo = catcherpy.scan(caminho)
+
+    relatorio = catcherpy.report(alvo, show_popup=False)
+    risco = catcherpy.predict(alvo, show_popup=False)
+
+    print("=== REPORT ===")
+    print(relatorio)
+    print("\n=== PREDICT ===")
+    print(risco)
+
+
+if __name__ == "__main__":
+    auditar_arquivo(__file__)
+```
+
+---
+
+## Trocar a chave da API
 
 Troque `NOVA_CHAVE_AQUI` pela nova chave:
 
