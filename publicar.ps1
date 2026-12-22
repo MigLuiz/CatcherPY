@@ -19,6 +19,7 @@ $env:TWINE_PASSWORD = [System.Runtime.InteropServices.Marshal]::PtrToStringAuto(
 
 try {
     py -m twine upload dist/*
+    if ($LASTEXITCODE -ne 0) { throw "Falha no upload para o PyPI." }
     Write-Host "Publicação concluída com sucesso!" -ForegroundColor Green
 }
 finally {
