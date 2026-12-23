@@ -1,13 +1,40 @@
-from .ai import DEFAULT_MODEL, Prediction, Revision, analyze_code, predict_code
-from .core import predict, report, scan
+from .ai import (
+    DEFAULT_MODEL,
+    AnalysisError,
+    Comparison,
+    Issue,
+    Prediction,
+    Revision,
+    SecurityReport,
+    Vulnerability,
+    analyze_code,
+    compare_code,
+    predict_code,
+    security_code,
+)
+from .core import compare, predict, report, report_folder, scan, security
+from .storage import SaveError, save, unsave
 
 __all__ = [
     "DEFAULT_MODEL",
+    "AnalysisError",
+    "Comparison",
+    "Issue",
     "Prediction",
     "Revision",
+    "SaveError",
+    "SecurityReport",
+    "Vulnerability",
     "analyze_code",
-    "predict_code",
+    "compare",
+    "compare_code",
     "predict",
+    "predict_code",
     "report",
+    "report_folder",
+    "save",
     "scan",
+    "security",
+    "security_code",
+    "unsave",
 ]

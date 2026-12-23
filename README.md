@@ -2,6 +2,8 @@
 
 Biblioteca Python para **escanear e analisar código-fonte** usando a API do Gemini (`google-genai`).
 
+> **Privacidade:** o código analisado é enviado à API do Google. Não analise arquivos que contenham senhas, chaves ou outros segredos.
+
 ---
 
 ## Sumário
@@ -9,6 +11,7 @@ Biblioteca Python para **escanear e analisar código-fonte** usando a API do Gem
 - [Pré-requisitos](#pré-requisitos)
 - [Instalação e configuração](#instalação-e-configuração)
 - [Funções](#funções)
+- [Terminal](#terminal)
 - [Fluxo completo para testes](#fluxo-completo-para-testes)
 - [Trocar a chave da API](#trocar-a-chave-da-api)
 - [Atualizar a biblioteca](#atualizar-a-biblioteca)
@@ -59,6 +62,11 @@ $env:GEMINI_API_KEY = "SUA_CHAVE_AQUI"
 | `catcherpy.scan(file)` | Lê o código-fonte que será analisado |
 | `catcherpy.report(content, ...)` | Revisa o código já escrito |
 | `catcherpy.predict(content, ...)` | Antecipa falhas e riscos futuros |
+| `catcherpy.security(content, ...)` | Procura falhas de segurança |
+| `catcherpy.save(nome, target)` | Salva uma versão do código |
+| `catcherpy.unsave(nome)` | Apaga um save |
+| `catcherpy.compare(save1, save2, ...)` | Compara duas versões salvas |
+| `catcherpy.report_folder(pasta, ...)` | Revisa todos os códigos de uma pasta |
 
 ### 1. `catcherpy.scan(file)`
 
@@ -66,6 +74,7 @@ Lê o código-fonte de um arquivo e o prepara para as funções de análise.
 
 - **Entrada:** caminho do arquivo, como `str` ou `Path` (ex.: `"main.py"` ou `__file__`).
 - **Saída:** o conteúdo do arquivo, como `str`.
+- **Linguagens:** qualquer arquivo de texto com extensão (`.py`, `.js`, `.java` etc.). Binários são recusados.
 - **Codificação:** lê em UTF-8 e, se falhar, tenta `cp1252` (comum no Windows).
 
 **Validação do caminho:** se o caminho não tiver extensão ou o arquivo não existir, o `scan()`:
@@ -104,7 +113,9 @@ Gera um relatório de revisão do código com a API do Gemini. É indicada para 
 | `model` | `DEFAULT_MODEL` | Modelo do Gemini utilizado |
 | `in_ui` | `False` | Se `True`, também exibe o resultado em uma janela |
 
-**Retorno:** objeto `Revision`, com os campos `has_error` e `hint`.
+**Retorno:** objeto `Revision`, com os campos `has_error`, `hint` e `issues` (cada item tem `line` e `description`).
+
+Sem conteúdo, `report()`, `predict()` e `security()` lançam `ValueError` sem chamar a API. Se a resposta do modelo for vazia ou inválida, é lançada `catcherpy.AnalysisError`.
 
 **Como funciona internamente** (`core.py` → `ai.py`, função `analyze_code` com `REVISION_CONFIG`):
 
@@ -147,6 +158,53 @@ catcherpy.predict(codigo, in_ui=True)
 ```
 
 > **Migrando de versões anteriores:** o parâmetro `show_popup` foi substituído por `in_ui` em `report()` e `predict()`. Atualize suas chamadas, pois `show_popup` não é mais aceito.
+
+---
+
+### 4. `catcherpy.security(content, ...)`
+
+Procura falhas de segurança. Aceita os mesmos parâmetros do `report()` e retorna um `SecurityReport` (`has_vulnerability`, `severity`, `summary`, `vulnerabilities`). A análise é feita por IA e não substitui uma auditoria.
+
+```python
+alvo = catcherpy.scan("app.js")
+catcherpy.security(alvo, in_ui=True)
+```
+
+### 5. Versões: `save()`, `unsave()` e `compare()`
+
+```python
+catcherpy.save("save1", catcherpy.scan("main.py"))
+# ... edite o arquivo ...
+catcherpy.save("save2", catcherpy.scan("main.py"))
+
+catcherpy.compare("save1", "save2", in_ui=True)
+catcherpy.unsave("save1")
+```
+
+- O nome deve ser uma string e não pode se repetir.
+- O mesmo conteúdo não pode ser salvo duas vezes.
+- Os saves ficam em `.catcherpy/saves.json`, na pasta atual, em texto puro. Adicione `.catcherpy/` ao `.gitignore`.
+- Erros de save lançam `catcherpy.SaveError` (nome que não é string lança `TypeError`).
+
+### 6. `catcherpy.report_folder(pasta, ...)`
+
+Revisa cada arquivo de código da pasta e retorna `{caminho: Revision}`. Cada arquivo é uma chamada à API. São aceitas as extensões de código mais comuns; pastas e arquivos ocultos, ambientes virtuais, `node_modules`, `build`, `dist`, links simbólicos e arquivos acima de 200 KB são ignorados. O limite é de 50 arquivos.
+
+---
+
+## Terminal
+
+```powershell
+catcherpy report main.py
+catcherpy report src
+catcherpy predict main.py
+catcherpy security main.py
+catcherpy save save1 main.py
+catcherpy compare save1 save2
+catcherpy unsave save1
+```
+
+Se o comando `catcherpy` não for reconhecido, use `py -m catcherpy`. Códigos de saída: `0` sem problemas, `1` problema, risco ou regressão encontrados, `2` falha na execução.
 
 ---
 
