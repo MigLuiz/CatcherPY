@@ -34,7 +34,7 @@ e este projeto adota o [Semantic Versioning](https://semver.org/lang/pt-BR/).
 - Validação em `scan()` para caminhos sem extensão ou inexistentes, exibindo o popup `"Arquivo não encontrado"` com a mensagem `"O alvo não foi encontrado, verifique novamente o nome/o caminho do arquivo"` antes de lançar `FileNotFoundError`.
 - Arquivo `CHANGELOG.md` criado para registrar o histórico de releases.
 
-## [0.1.1] - Anterior
+## [0.1.1] - 2026-12-21
 
 ### Added
 - Base inicial do pacote `catcherpy` com `scan()`, `report()`, `predict()`, `analyze_code()`, `predict_code()` e modelos `Revision` e `Prediction`.
